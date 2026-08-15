@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Reminders</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1> Reminders</h1>
+      <p>Quick reminders from officers and classmates</p>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="announcements.html">Announcements</a>
+      <a href="notes.html">Notes</a>
+      <a href="reminders.html" class="active">Reminders</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="top">
+      <div class="post-box">
+        <h2>Post Reminder</h2>
+        <form id="reminderForm">
+          <textarea id="reminderText" placeholder="Write a reminder..." required></textarea>
+          <div class="row">
+            <input type="file" id="reminderFiles" accept="image/*,video/*" multiple />
+            <input id="reminderAuthor" placeholder="Your name" />
+            <button type="submit" class="btn">Post Reminder</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="right-col">
+        <div class="search-box">
+          <input id="reminderSearch" placeholder="Search reminders or dates..." />
+        </div>
+
+        <section id="remFeed" class="section">
+          <h2>Reminders</h2>
+          <div id="remindersContainer"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initShared();
+      renderFeed('reminder', 'remindersContainer');
+      setupForm('reminderForm', 'reminder', null, 'reminderFiles', 'reminderAuthor', () => renderFeed('reminder','remindersContainer'));
+      setupSearch('reminderSearch', () => renderFeed('reminder','remindersContainer'));
+    });
+  </script>
+</body>
+</html>

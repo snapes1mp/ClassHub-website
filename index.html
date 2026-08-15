@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Class Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1> Class Hub</h1>
+      <p>Announcements • Notes • Reminders • Web Developer : Pinky</p>
+    </div>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="announcements.html">Announcements</a>
+      <a href="notes.html">Notes</a>
+      <a href="reminders.html">Reminders</a>
+    </nav>
+  </header>
+
+  <main class="container">
+  <section class="top">
+    <div class="post-box"> <h2>Post</h2>
+    <form id="quickPostForm">
+      <textarea id="postText" placeholder="Share an update, note, or reminder..." required></textarea>
+      <div class="row">
+        <input type="file" id="postFiles" accept="image/*,video/*" multiple />
+        <select id="postRole">
+          <option value="student">Student</option>
+          <option value="officer">Officer</option>
+        </select>
+        <select id="postType">
+          <option value="general">General</option>
+          <option value="note">Note</option>
+          <option value="announcement">Announcement</option>
+          <option value="reminder">Reminder</option>
+        </select>
+        <button type="submit" class="btn">Post</button>
+      </div>
+    </form></div>
+
+    <div class="right-col">
+      <div class="search-box"><input id="globalSearch" placeholder="Search posts..." /></div>
+      <section id="feed" class="section">
+        <h2>Recent Activity</h2>
+        <div id="postsContainer"></div>
+      </section>
+    </div>
+  </section>
+</main>
+  
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initShared();
+      renderFeed('all');
+      setupQuickPost();
+      setupSearch('globalSearch', () => renderFeed('all'));
+    });
+
+function setCurrentSubject(s){
+  localStorage.setItem('classHubCurrentSubject', s);
+}
+function getCurrentSubject(){
+  return localStorage.getItem('classHubCurrentSubject') || 'bio';
+}
+
+function populateSubjects(subjects){
+  const sel = document.getElementById('noteSubject');
+  const list = document.getElementById('subjectList');
+  if(sel){
+    sel.innerHTML = subjects.map(s => `<option value="${s}">${s.toUpperCase()}</option>`).join('');
+  }
+  if(list){
+    list.innerHTML = subjects.map((s,i) => `<li data-sub="${s}" class="${i===0?'active':''}">${s.toUpperCase()}</li>`).join('');
+  }
+  setCurrentSubject(subjects[0]);
+}
+
+function setupSubjectClicks(subjects, onClick){
+  const list = document.getElementById('subjectList');
+  if(!list) return;
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if(!li) return;
+    Array.from(list.children).forEach(c => c.classList.remove('active'));
+    li.classList.add('active');
+    const subj = li.dataset.sub;
+    if(document.getElementById('noteSubject')) document.getElementById('noteSubject').value = subj;
+    setCurrentSubject(subj);
+    onClick(subj);
+  });
+}
+
+function renderNotesBySubject(subject){
+  setCurrentSubject(subject);
+  const container = document.getElementById('notesContainer');
+  if(!container) return;
+  const q = (document.getElementById('notesSearch') || {value:''}).value.toLowerCase();
+  const posts = loadPosts().slice().reverse().filter(p => p.type==='note' && p.subject===subject);
+  container.innerHTML = `<h3>Notes for ${subject.toUpperCase()}</h3>`;
+  if(posts.length===0){
+    container.innerHTML += '<p class="muted">No notes yet for this subject.</p>';
+    return;
+  }
+  posts.forEach(p => {
+    if(q && !([p.content, p.author, p.date, p.subject, p.type].filter(Boolean).join(' ').toLowerCase().includes(q))) return;
+    container.appendChild(renderPostElement(p));
+  });
+}
+
+
+window.populateSubjects = populateSubjects;
+window.setupSubjectClicks = setupSubjectClicks;
+window.renderNotesBySubject = renderNotesBySubject;
+window.setCurrentSubject = setCurrentSubject;
+window.getCurrentSubject = getCurrentSubject;
+
+  </script>
+</body>
+</html>

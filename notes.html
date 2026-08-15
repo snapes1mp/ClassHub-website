@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Notes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1> Notes</h1>
+      <p>Browse by subject and add notes</p>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="announcements.html">Announcements</a>
+      <a href="notes.html" class="active">Notes</a>
+      <a href="reminders.html">Reminders</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <aside class="subjects">
+      <h3>Subjects</h3>
+      <ul id="subjectList">
+      </ul>
+    </aside>
+
+    <section class="content">
+      <div class="post-box">
+        <h2>Post Note</h2>
+        <form id="noteForm">
+          <label for="noteSubject" style="display:none">Subject</label>
+          <select id="noteSubject" required></select>
+
+          <textarea id="noteText" placeholder="Write your note..." required></textarea>
+
+          <div class="row">
+            <input type="file" id="noteFiles" accept="image/*,video/*" multiple />
+            <input id="noteAuthor" placeholder="Your name" />
+            <button type="submit" class="btn">Post Note</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="search-box" style="margin-top:12px;">
+        <input id="notesSearch" placeholder="Search notes, students, dates..." />
+      </div>
+
+      <div id="notesContainer" class="section" style="margin-top:12px;"></div>
+    </section>
+  </main>
+
+
+  <script src="script.js"></script>
+  <script>
+    const SUBJECTS = ['bio','gensci','fil','lcs','pklp','genmath','eng','chem','hep','homeroom'];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initShared();
+      populateSubjects(SUBJECTS);
+      renderNotesBySubject(SUBJECTS[0]);
+      setupSubjectClicks(SUBJECTS, (subject) => renderNotesBySubject(subject));
+      setupForm('noteForm', 'note', 'noteSubject', 'noteFiles', 'noteAuthor', () => renderNotesBySubject(getCurrentSubject()));
+      setupSearch('notesSearch', () => renderNotesBySubject(getCurrentSubject()));
+    });
+
+function setCurrentSubject(s){ localStorage.setItem('classHubCurrentSubject', s); }
+function getCurrentSubject(){ return localStorage.getItem('classHubCurrentSubject') || 'bio'; }
+
+function populateSubjects(subjects){
+  const sel = document.getElementById('noteSubject');
+  const list = document.getElementById('subjectList');
+  if(sel) sel.innerHTML = subjects.map(s => `<option value="${s}">${s.toUpperCase()}</option>`).join('');
+  if(list) list.innerHTML = subjects.map((s,i) => `<li data-sub="${s}" class="${i===0?'active':''}">${s.toUpperCase()}</li>`).join('');
+  setCurrentSubject(subjects[0]);
+}
+
+function setupSubjectClicks(subjects, onClick){
+  const list = document.getElementById('subjectList');
+  if(!list) return;
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if(!li) return;
+    Array.from(list.children).forEach(c => c.classList.remove('active'));
+    li.classList.add('active');
+    const subj = li.dataset.sub;
+    if(document.getElementById('noteSubject')) document.getElementById('noteSubject').value = subj;
+    setCurrentSubject(subj);
+    onClick(subj);
+  });
+}
+
+function renderNotesBySubject(subject){
+  setCurrentSubject(subject);
+  const container = document.getElementById('notesContainer');
+  if(!container) return;
+  const q = (document.getElementById('notesSearch') || {value:''}).value.toLowerCase();
+  const posts = loadPosts().slice().reverse().filter(p => p.type==='note' && p.subject===subject);
+  container.innerHTML = `<h3>Notes for ${subject.toUpperCase()}</h3>`;
+  if(posts.length===0){ container.innerHTML += '<p class="muted">No notes yet for this subject.</p>'; return; }
+  posts.forEach(p => {
+    if(q && !([p.content, p.author, p.date, p.subject, p.type].filter(Boolean).join(' ').toLowerCase().includes(q))) return;
+    container.appendChild(renderPostElement(p));
+  });
+}
+
+window.populateSubjects = populateSubjects;
+window.setupSubjectClicks = setupSubjectClicks;
+window.renderNotesBySubject = renderNotesBySubject;
+window.getCurrentSubject = getCurrentSubject;
+
+  </script>
+</body>
+</html>
